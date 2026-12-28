@@ -13,6 +13,7 @@ import {
 } from './lib/storeDb.js';
 import { callOffice, officeBase } from './lib/officeServer.js';
 import { callKitchen } from './lib/kitchenDb.js';
+import { readPurchase, writePurchase } from './lib/storePo.js';
 import { branchRegistry } from './lib/branchHub.js';
 import { qcrdMenuList, qcrdMenuRecipe } from './lib/qcrdMenu.js';
 import { REQ_TYPE, groupRequests } from './lib/kitchenRequests.js';
@@ -1352,6 +1353,28 @@ app.post('/api/mark_fetched', async (req, res) => {
     return res.status(500).json({ status: 'error', message: err.message });
   }
 });
+
+// ---------------------------------------------------------------------------
+// ใบ PO และใบรับของจากผู้ขาย (ข้อมูลอยู่ที่ naraipizzeria — ดู lib/storePo.js)
+//
+// มีราคาซื้อ จึงต้องล็อกอินเสมอ แม้ยังไม่ได้ตั้ง AUTH_REQUIRED ที่ปล่อยให้หน้าอื่นใช้ได้โดยไม่ล็อกอิน
+// ตอบ 403 ไม่ใช่ 401 เพราะ 401 ทำให้ทั้งแอปเด้งไปหน้าล็อกอิน (src/services/authService.js)
+// ---------------------------------------------------------------------------
+const purchaseRoute = (run) => async (req, res) => {
+  if (!req.user) return res.status(403).json({ status: 'error', code: 'LOGIN', message: 'หน้านี้ต้องเข้าสู่ระบบก่อน' });
+  res.set('Cache-Control', 'no-store');
+  try {
+    return res.json({ status: 'success', data: await run(req) });
+  } catch (err) {
+    if (err.status !== 400) console.error(`${req.method} /api/purchase Error:`, err.message);
+    return res.status(err.status || 500).json({ status: 'error', message: err.message });
+  }
+};
+app.get('/api/purchase', purchaseRoute((req) => readPurchase(req.query)));
+app.post('/api/purchase', purchaseRoute((req) => {
+  const { action, ...payload } = req.body || {};
+  return writePurchase(action, payload, actorName(req));
+}));
 
 // ---------------------------------------------------------------------------
 // เมนูครัวกลาง
