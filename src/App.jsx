@@ -13,6 +13,8 @@ const RequisitionCalendar = lazy(() => import('./pages/RequisitionCalendar'));
 const OrderFulfillment = lazy(() => import('./pages/OrderFulfillment'));
 const StatusCheck = lazy(() => import('./pages/StatusCheck'));
 const DeliverySummary = lazy(() => import('./pages/DeliverySummary'));
+const Receiving = lazy(() => import('./pages/Receiving'));
+const PurchaseItems = lazy(() => import('./pages/PurchaseItems'));
 
 // เมนูครัวกลาง — โหลดแยกเหมือนหน้าอื่น คนที่เข้ามาดูใบเบิกไม่ต้องโหลดโค้ดครัวติดไปด้วย
 const ProductionPlan = lazy(() => import('./pages/kitchen/ProductionPlan'));
@@ -80,6 +82,8 @@ function AppRoutes() {
                 <Route path="/fulfillment" element={<PageGate page="fulfillment"><OrderFulfillment selectedBranch={selectedBranch} /></PageGate>} />
                 <Route path="/status-check" element={<PageGate page="status-check"><StatusCheck selectedBranch={selectedBranch} /></PageGate>} />
                 <Route path="/delivery-summary" element={<PageGate page="delivery-summary"><DeliverySummary /></PageGate>} />
+                <Route path="/receiving" element={<PageGate page="receiving"><Receiving /></PageGate>} />
+                <Route path="/purchase-items" element={<PageGate page="purchase-items"><PurchaseItems /></PageGate>} />
                 <Route path="/kitchen/plan" element={<PageGate page="kitchen-plan"><ProductionPlan /></PageGate>} />
                 <Route path="/kitchen/status" element={<PageGate page="kitchen-status"><ProductionOrders key="status" view="production" /></PageGate>} />
                 {/* สั่งผลิต / รายการสูตรการผลิต เลิกใช้ — ข้อมูลอยู่ในแพลนผลิตแล้ว ลิงก์เก่าพาไปแพลนผลิต */}

@@ -28,6 +28,8 @@ import {
   KeyRound,
   Users as UsersIcon,
   BookOpen,
+  PackageCheck,
+  Tags,
 } from 'lucide-react';
 import { BRANCH_MAP, fetchPendingEditApprovals } from '../services/requisitionService';
 import { useBranchRegistry } from '../services/branchService';
@@ -47,6 +49,12 @@ const KITCHEN_LINKS = [
   { to: '/kitchen/menus', page: 'kitchen-menus', label: 'เมนูครัวกลาง', Icon: BookOpen, color: 'text-violet-400' },
 ];
 
+/* เมนูซื้อของจากผู้ขาย — ใช้ทั้งแถบข้างและเมนูมือถือ */
+const PURCHASE_LINKS = [
+  { to: '/receiving', page: 'receiving', label: 'รับของจากผู้ขาย', Icon: PackageCheck },
+  { to: '/purchase-items', page: 'purchase-items', label: 'รหัสสินค้าและราคาซื้อ', Icon: Tags },
+];
+
 export default function DashboardLayout({ children, currentBranch, onBranchChange }) {
   // เติมทะเบียนสาขาจากทะเบียนแม่ แล้วสั่งวาดใหม่ — เรียกที่นี่เพราะ layout ครอบทุกหน้า
   // ทุกหน้าที่ใช้ BRANCH_MAP จึงได้รายชื่อชุดเดียวกันโดยไม่ต้องไปเรียกเองทีละหน้า
@@ -63,7 +71,8 @@ export default function DashboardLayout({ children, currentBranch, onBranchChang
   const auth = useAuth();
   const see = auth.canView;
   const kitchenLinks = KITCHEN_LINKS.filter((l) => see(l.page));
-  const storeKeys = ['requisition-calendar', 'stock-total', 'fulfillment', 'status-check', 'delivery-summary'];
+  const storeKeys = ['requisition-calendar', 'stock-total', 'fulfillment', 'status-check', 'delivery-summary', 'receiving', 'purchase-items'];
+  const purchaseLinks = PURCHASE_LINKS.filter((l) => see(l.page));
   const seeStore = storeKeys.some(see);
   const seeApprovals = see('status-check');
 
@@ -95,7 +104,8 @@ export default function DashboardLayout({ children, currentBranch, onBranchChang
     location.pathname === '/requisition-calendar' ||
     location.pathname === '/fulfillment' ||
     location.pathname === '/status-check' ||
-    location.pathname === '/delivery-summary';
+    location.pathname === '/delivery-summary' ||
+    PURCHASE_LINKS.some((l) => l.to === location.pathname);
 
   // เมนูครัวกลางทุกหน้าอยู่ใต้ /kitchen/ — เช็คด้วย prefix จะได้ไม่ต้องไล่เพิ่มทีละ path
   // ทุกครั้งที่มีหน้าใหม่ (เมนูสต๊อกข้างบนเป็นตัวอย่างของสิ่งที่เกิดขึ้นเมื่อไล่เพิ่มเอง)
@@ -238,6 +248,22 @@ export default function DashboardLayout({ children, currentBranch, onBranchChang
                   <Truck className="w-3.5 h-3.5" />
                   <span>สรุปส่งของ</span>
                 </Link>}
+
+                {/* SUB-MENU: รับของจากผู้ขาย / รหัสสินค้าและราคาซื้อ */}
+                {purchaseLinks.map(({ to, label, Icon }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                      location.pathname === to
+                        ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
               </div>
             )}
           </div>}
@@ -427,6 +453,16 @@ export default function DashboardLayout({ children, currentBranch, onBranchChang
               >
                 🚚 สรุปส่งของ
               </Link>}
+              {purchaseLinks.map(({ to, label }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800"
+                >
+                  {label}
+                </Link>
+              ))}
             </div>
             <div className="pl-3 border-l-2 border-purple-500/40 space-y-1 pt-1">
               {kitchenLinks.map(({ to, label }) => (
