@@ -49,7 +49,6 @@ export function calcTotal({ lines, disc = 0, vat }) {
 export const needQty = (l) => (l.storeQty ?? l.qty);
 export const leftQty = (l) => Math.max(0, Math.round((needQty(l) - l.got) * 1e4) / 1e4);
 export const hasLeft = (po) => po.lines.some((l) => leftQty(l) > 0);
-export const hasAsk = (po) => po.lines.some((l) => l.askQty !== null);
 
 /* ---- ตัวเลือกในฟอร์มรับของ ---- */
 export const OTHER = 'อื่นๆ (เขียนในหมายเหตุ)';

@@ -44,11 +44,11 @@ export function Tabs({ items, value, onChange }) {
 }
 
 const PILL = {
-  approved: ['รอรับของ', 'bg-sky-500/15 text-sky-300'], partial: ['รับบางส่วน', 'bg-violet-500/15 text-violet-300'], done: ['รับครบ', 'bg-emerald-500/15 text-emerald-300'],
+  approved: ['รอจัดส่ง', 'bg-sky-500/15 text-sky-300'], partial: ['ยังไม่ครบ', 'bg-amber-500/15 text-amber-300'], done: ['ครบแล้ว', 'bg-emerald-500/15 text-emerald-300'],
   check: ['รอออฟฟิศตรวจ', 'bg-amber-500/15 text-amber-300'], ok: ['เรียบร้อย', 'bg-emerald-500/15 text-emerald-300'], void: ['ยกเลิก', 'bg-rose-500/15 text-rose-300'],
 };
 export const Pill = ({ status, closed = false }) => (
-  <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${PILL[status]?.[1] || ''}`}>{closed ? 'ออฟฟิศปิดใบแล้ว' : PILL[status]?.[0] || status}</span>
+  <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${PILL[status]?.[1] || ''}`}>{closed ? 'ปิดใบ ไม่ครบ' : PILL[status]?.[0] || status}</span>
 );
 
 export function Timeline({ log }) {

@@ -14,7 +14,7 @@ export const newDirect = () => ({ ...blank, reqId: newReqId(), date: todayYmd() 
 export const newFromPo = (po) => ({
   ...blank, reqId: newReqId(), date: todayYmd(), kind: 'po', poId: po.id, poVer: po.ver, poNo: po.no, vendorId: po.vendorId, vendorName: po.vendor.name, dest: po.shipTo, vat: po.vat,
   lines: po.lines.filter((l) => leftQty(l) > 0).map((l) => ({
-    key: l.key, code: l.code, name: l.name, stockUnit: l.stockUnit, unit: l.unit, conv: l.conv, inPo: true, ord: l.qty, storeQty: l.storeQty, askQty: l.askQty,
+    key: l.key, code: l.code, name: l.name, stockUnit: l.stockUnit, unit: l.unit, conv: l.conv, inPo: true, ord: l.qty, storeQty: l.storeQty,
     rem: leftQty(l), poPrice: l.price, qty: leftQty(l), price: l.price, why: '',
   })),
 });
@@ -79,7 +79,7 @@ export default function ReceiveForm({ g, setG, base, openOrders, branches, onClo
                   {base.vendors.filter((v) => v.active).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></Field>
                 {vendorId ? <span className="hidden sm:block" /> : <Field label="ชื่อร้านหรือที่มา"><input className={inputCls} maxLength={200} value={g.source} onChange={(e) => set({ source: e.target.value })} /></Field>}
                 {sameVendor.length > 0 && (
-                  <div className="sm:col-span-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm space-y-2"><p>บริษัทนี้มีใบ PO รอรับอยู่ ถ้าเป็นของชุดเดียวกันให้รับตามใบ</p>
+                  <div className="sm:col-span-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm space-y-2"><p>บริษัทนี้มีใบ PO ที่ยังไม่ครบ ถ้าเป็นของชุดเดียวกันให้รับตามใบ</p>
                     <div className="flex flex-wrap gap-2">{sameVendor.map((o) => <Btn key={o.id} onClick={() => onReceivePo(o)}>รับตาม {o.no}</Btn>)}</div></div>
                 )}
                 <Field label="ทำไมไม่มีใบ PO" wide><select className={inputCls} value={g.why} onChange={(e) => set({ why: e.target.value })}><option value="">เลือกเหตุผล</option>{DIRECT_REASONS.map((w) => <option key={w}>{w}</option>)}</select></Field>
@@ -140,7 +140,7 @@ function Line({ l, po, onChange, onRemove }) {
     <div className="py-3 space-y-2">
       <div className="flex items-start gap-2 text-sm"><div className="flex-1 min-w-0"><div className="text-slate-100 break-words">{l.name}</div>
         <div className="text-xs text-slate-500">{l.code}
-          {l.inPo && <> · สั่ง {qtyText(l.ord)}{l.storeQty !== null && l.storeQty !== l.ord && <span className="text-sky-300"> สโตร์แก้ {qtyText(l.storeQty)}</span>} · ค้างรับ {qtyText(l.rem)} {l.unit}{l.askQty !== null && <span className="text-amber-300"> · ขอเพิ่มเป็น {qtyText(l.askQty)} รออนุมัติ</span>}</>}
+          {l.inPo && <> · สั่ง {qtyText(l.ord)}{l.storeQty !== null && l.storeQty !== l.ord && <span className="text-sky-300"> สโตร์แก้ {qtyText(l.storeQty)}</span>} · ค้างรับ {qtyText(l.rem)} {l.unit}</>}
           {po && !l.inPo && <span className="text-amber-300"> · ไม่มีในใบ PO</span>}
           {(l.inPo || l.fixed) && toNum(l.conv) !== 1 && ` · 1 ${l.unit} = ${qtyText(l.conv)} ${l.stockUnit}`}</div></div>
         {onRemove && <button type="button" onClick={onRemove} aria-label={`ลบ ${l.name}`} className="p-1 text-slate-500 hover:text-rose-300"><X className="w-4 h-4" /></button>}</div>
