@@ -31,6 +31,7 @@ export default function ReceiveForm({ g, setG, base, openOrders, branches, onClo
   const mine = useMemo(() => base.sources.filter((s) => s.vendorId === vendorId), [base.sources, vendorId]);
   const itemMap = useMemo(() => new Map(base.items.map((i) => [i.key, i])), [base.items]);
   const pickItems = useMemo(() => base.items.map((i) => ({ item_key: i.key, item_code: i.code, item_name: i.name, unit: i.unit })), [base.items]);
+  const vendorPicks = useMemo(() => base.vendors.filter((v) => v.active).map((v) => ({ item_key: v.id, item_code: '', item_name: v.name })), [base.vendors]);
   const dests = [...new Set(['คลังกลาง', 'ครัวกลาง', ...branches, g.dest])].filter(Boolean);
   const sameVendor = !po && vendorId ? openOrders.filter((o) => o.vendorId === vendorId && hasLeft(o)) : [];
 
@@ -75,9 +76,10 @@ export default function ReceiveForm({ g, setG, base, openOrders, branches, onClo
           <Card className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {po ? <div className="sm:col-span-2"><div className="text-xs text-slate-500">รับจาก</div><div className="text-slate-100">{g.vendorName}</div></div> : (
               <>
-                <Field label="รับจากบริษัท"><select className={inputCls} value={g.vendorId} onChange={(e) => pickVendor(e.target.value)}><option value="">ไม่มีในรายชื่อ / ซื้อสด</option>
-                  {base.vendors.filter((v) => v.active).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></Field>
-                {vendorId ? <span className="hidden sm:block" /> : <Field label="ชื่อร้านหรือที่มา"><input className={inputCls} maxLength={200} value={g.source} onChange={(e) => set({ source: e.target.value })} /></Field>}
+                <div className="space-y-1"><div className="text-xs text-slate-400">รับจากบริษัท</div>
+                  {vendorId ? <div className="flex items-center gap-2"><span className="flex-1 min-w-0 break-words text-slate-100">{base.vendors.find((v) => v.id === vendorId)?.name}</span><Btn onClick={() => pickVendor('')}>เปลี่ยน</Btn></div>
+                    : <ItemPicker items={vendorPicks} onSelect={(v) => pickVendor(v.item_key)} placeholder="พิมพ์ชื่อบริษัท" emptyText="ไม่มีในรายชื่อ ใส่ชื่อร้านในช่องถัดไป:" />}</div>
+                {vendorId ? <span className="hidden sm:block" /> : <Field label="ไม่มีในรายชื่อ / ซื้อสด ใส่ชื่อร้าน"><input className={inputCls} maxLength={200} value={g.source} onChange={(e) => set({ source: e.target.value })} /></Field>}
                 {sameVendor.length > 0 && (
                   <div className="sm:col-span-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm space-y-2"><p>บริษัทนี้มีใบ PO ที่ยังไม่ครบ ถ้าเป็นของชุดเดียวกันให้รับตามใบ</p>
                     <div className="flex flex-wrap gap-2">{sameVendor.map((o) => <Btn key={o.id} onClick={() => onReceivePo(o)}>รับตาม {o.no}</Btn>)}</div></div>

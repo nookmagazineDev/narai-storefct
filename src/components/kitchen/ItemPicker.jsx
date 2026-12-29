@@ -13,7 +13,7 @@ import { Search, X } from 'lucide-react';
  * @param {string} [props.placeholder]
  * @param {Set<string>} [props.excludeKeys] รหัสที่เลือกไปแล้ว จะไม่ขึ้นในผลค้นหาซ้ำ
  */
-export default function ItemPicker({ items, onSelect, placeholder = 'พิมพ์ชื่อหรือรหัสสินค้า...', excludeKeys }) {
+export default function ItemPicker({ items, onSelect, placeholder = 'พิมพ์ชื่อหรือรหัสสินค้า...', emptyText = 'ไม่พบสินค้าที่ตรงกับ', excludeKeys }) {
   const [term, setTerm] = useState('');
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
@@ -75,7 +75,7 @@ export default function ItemPicker({ items, onSelect, placeholder = 'พิม�
       {open && term.trim() && (
         <div className="absolute z-20 mt-1 w-full max-h-72 overflow-y-auto bg-slate-900 border border-slate-700 rounded-lg shadow-xl shadow-black/40">
           {matches.length === 0 ? (
-            <div className="px-3 py-3 text-xs text-slate-500">ไม่พบสินค้าที่ตรงกับ "{term}"</div>
+            <div className="px-3 py-3 text-xs text-slate-500">{emptyText} "{term}"</div>
           ) : (
             matches.map((it) => (
               <button

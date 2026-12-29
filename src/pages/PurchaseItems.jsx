@@ -42,7 +42,7 @@ export default function PurchaseItems() {
       <p className="text-sm text-slate-400">ราคาที่แต่ละบริษัทขายให้เรา ถ้าราคาไม่ตรงแจ้งออฟฟิศให้แก้</p>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]"><Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" /><input type="search" className={`${inputCls} pl-9`} placeholder="ค้นหารหัสหรือชื่อ" aria-label="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-        <select className={`${inputCls} sm:!w-64`} aria-label="บริษัท" value={vendor} onChange={(e) => setVendor(e.target.value)}><option value="">ทุกบริษัท</option>{base.vendors.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select>
+        <select className={`${inputCls} sm:!w-64`} aria-label="บริษัท" value={vendor} onChange={(e) => setVendor(e.target.value)}><option value="">ทุกบริษัท</option>{base.vendors.filter((v) => base.sources.some((s) => s.vendorId === v.id)).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select>
         <label className="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" checked={onlyPriced} disabled={Boolean(vendor)} onChange={(e) => setOnlyPriced(e.target.checked)} />เฉพาะที่มีราคา</label>
       </div>
       <Card className="divide-y divide-slate-800">
