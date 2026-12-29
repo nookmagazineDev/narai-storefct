@@ -8,9 +8,8 @@ import ReceiveForm, { newDirect, newFromPo } from '../components/receiving/Recei
 import { Btn, Card, ErrorBox, Loading, Pill, Tabs, inputCls } from '../components/receiving/ui';
 import { useReadOnly } from '../components/auth/PageGate';
 import { useAuth } from '../contexts/AuthContext';
-import { BRANCH_MAP } from '../services/requisitionService';
 import { formatThaiDate, shiftYmd, todayYmd } from '../services/kitchenService';
-import { getPurchase, hasLeft, leftQty, money, qtyText } from '../services/purchaseService';
+import { FALLBACK_PLACES, getPurchase, hasLeft, leftQty, money, qtyText } from '../services/purchaseService';
 
 // ใบรับที่กรอกค้างไว้ — นับของไปครึ่งทางแล้วเผลอเปลี่ยนหน้า/รีเฟรช กลับมากรอกต่อได้
 const DRAFT_KEY = 'poReceiveDraft';
@@ -49,16 +48,16 @@ export default function Receiving() {
   };
   const openPo = (id) => setPage({ name: 'po', id });
   const openReceipt = (id) => setPage({ name: 'receipt', id });
-  const branches = Object.keys(BRANCH_MAP).filter((k) => k !== 'all').map((k) => k.toUpperCase());
+  const places = base.places || FALLBACK_PLACES;
 
   return (
     <div className="space-y-5 max-w-7xl mx-auto text-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-slate-100 flex items-center gap-2"><PackageCheck className="w-5 h-5 text-amber-400" />รับของจากผู้ขาย</h1>
-        {page.name === 'list' && <Btn kind="primary" write icon={Plus} onClick={() => start(newDirect())}>รับของไม่มีใบ PO</Btn>}
+        {page.name === 'list' && <Btn kind="primary" write icon={Plus} onClick={() => start(newDirect(places))}>รับของไม่มีใบ PO</Btn>}
       </div>
       {page.name === 'form' && draft ? (
-        <ReceiveForm g={draft} setG={setDraft} base={base} openOrders={orders} branches={branches} onClose={list}
+        <ReceiveForm g={draft} setG={setDraft} base={base} openOrders={orders} places={places} onClose={list}
           onReceivePo={(po) => { if (!draft.lines.length || window.confirm(`รายการที่กรอกไว้จะถูกแทนด้วยของในใบ ${po.no}`)) setDraft(newFromPo(po)); }}
           onSaved={(id) => { setDraft(null); openReceipt(id); loadOrders(); }} />
       ) : page.name === 'po' ? (
