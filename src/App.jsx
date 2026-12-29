@@ -14,6 +14,7 @@ const OrderFulfillment = lazy(() => import('./pages/OrderFulfillment'));
 const StatusCheck = lazy(() => import('./pages/StatusCheck'));
 const DeliverySummary = lazy(() => import('./pages/DeliverySummary'));
 const Receiving = lazy(() => import('./pages/Receiving'));
+const WarehouseStock = lazy(() => import('./pages/WarehouseStock'));
 const PurchaseItems = lazy(() => import('./pages/PurchaseItems'));
 
 // เมนูครัวกลาง — โหลดแยกเหมือนหน้าอื่น คนที่เข้ามาดูใบเบิกไม่ต้องโหลดโค้ดครัวติดไปด้วย
@@ -83,6 +84,7 @@ function AppRoutes() {
                 <Route path="/status-check" element={<PageGate page="status-check"><StatusCheck selectedBranch={selectedBranch} /></PageGate>} />
                 <Route path="/delivery-summary" element={<PageGate page="delivery-summary"><DeliverySummary /></PageGate>} />
                 <Route path="/receiving" element={<PageGate page="receiving"><Receiving /></PageGate>} />
+                <Route path="/warehouse-stock" element={<PageGate page="warehouse-stock"><WarehouseStock /></PageGate>} />
                 <Route path="/purchase-items" element={<PageGate page="purchase-items"><PurchaseItems /></PageGate>} />
                 <Route path="/kitchen/plan" element={<PageGate page="kitchen-plan"><ProductionPlan /></PageGate>} />
                 <Route path="/kitchen/status" element={<PageGate page="kitchen-status"><ProductionOrders key="status" view="production" /></PageGate>} />
