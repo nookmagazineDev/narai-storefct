@@ -4,12 +4,12 @@ import { ArrowLeft, X } from 'lucide-react';
 import ItemPicker from '../kitchen/ItemPicker';
 import { formatThaiDate, todayYmd } from '../../services/kitchenService';
 import {
-  DIRECT_REASONS, QTY_REASONS, VAT_LABEL, calcTotal, hasLeft, leftQty, lineAmount, money, newReqId, postPurchase, priceText, qtyText, toNum,
+  DIRECT_REASONS, QTY_REASONS, VAT_LABEL, calcTotal, hasLeft, leftQty, lineAmount, money, newReqId, placeNote, postPurchase, priceText, qtyText, toNum,
 } from '../../services/purchaseService';
 import { Btn, Card, ErrorBox, Field, inputCls } from './ui';
 
-const blank = { reqId: '', kind: 'direct', poId: null, poVer: null, poNo: '', vendorId: '', vendorName: '', source: '', dest: 'คลังกลาง', inv: '', invTotal: '', vat: 'none', why: '', note: '', lines: [] };
-export const newDirect = () => ({ ...blank, reqId: newReqId(), date: todayYmd() });
+const blank = { reqId: '', kind: 'direct', poId: null, poVer: null, poNo: '', vendorId: '', vendorName: '', source: '', dest: '', inv: '', invTotal: '', vat: 'none', why: '', note: '', lines: [] };
+export const newDirect = (places) => ({ ...blank, reqId: newReqId(), date: todayYmd(), dest: (places.find((p) => p.isDefault) || places[0])?.name || '' });
 /** เริ่มจากของที่ค้างในใบ PO — ตั้งต้นว่ามาครบ แก้เฉพาะตัวที่ไม่ตรง */
 export const newFromPo = (po) => ({
   ...blank, reqId: newReqId(), date: todayYmd(), kind: 'po', poId: po.id, poVer: po.ver, poNo: po.no, vendorId: po.vendorId, vendorName: po.vendor.name, dest: po.shipTo, vat: po.vat,
@@ -20,7 +20,7 @@ export const newFromPo = (po) => ({
 });
 
 /* ฟอร์มรับของ — g อยู่ที่หน้าแม่ (เก็บสำรองไว้ในเบราว์เซอร์ กันหายตอนเผลอเปลี่ยนหน้า) */
-export default function ReceiveForm({ g, setG, base, openOrders, branches, onClose, onSaved, onReceivePo }) {
+export default function ReceiveForm({ g, setG, base, openOrders, places, onClose, onSaved, onReceivePo }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [dup, setDup] = useState(null);
@@ -32,7 +32,10 @@ export default function ReceiveForm({ g, setG, base, openOrders, branches, onClo
   const itemMap = useMemo(() => new Map(base.items.map((i) => [i.key, i])), [base.items]);
   const pickItems = useMemo(() => base.items.map((i) => ({ item_key: i.key, item_code: i.code, item_name: i.name, unit: i.unit })), [base.items]);
   const vendorPicks = useMemo(() => base.vendors.filter((v) => v.active).map((v) => ({ item_key: v.id, item_code: '', item_name: v.name })), [base.vendors]);
-  const dests = [...new Set(['คลังกลาง', 'ครัวกลาง', ...branches, g.dest])].filter(Boolean);
+  const dests = [...new Set([...places.map((p) => p.name), g.dest])].filter(Boolean);
+  // ที่ที่ไม่อยู่ในรายการแล้ว (ถูกลบ/เปลี่ยนชื่อหลังเปิดใบ) ให้ฝั่งออฟฟิศตัดสินตอนบันทึก
+  const place = places.find((p) => p.name === g.dest);
+  const destNote = place ? placeNote(place, g.dest) : '';
   const sameVendor = !po && vendorId ? openOrders.filter((o) => o.vendorId === vendorId && hasLeft(o)) : [];
 
   const add = (key) => {
@@ -114,6 +117,7 @@ export default function ReceiveForm({ g, setG, base, openOrders, branches, onClo
 
         <Card className="p-4 sm:p-5 space-y-3 xl:sticky xl:top-0 text-sm">
           <h3 className="font-semibold text-slate-100">รับเข้า {g.dest}</h3>
+          {destNote && <p className="text-xs text-slate-400">{destNote}</p>}
           {on.map((l) => <div key={l.key} className="flex justify-between gap-3"><span className="min-w-0 break-words text-slate-300">{l.name}</span><b className="text-emerald-300 whitespace-nowrap tabular-nums">{qtyText(toNum(l.qty) * toNum(l.conv))} {l.stockUnit}</b></div>)}
           {!on.length && <p className="text-slate-500">ยังไม่ได้ใส่จำนวน</p>}
           <div className="border-t border-slate-800 pt-3 space-y-1">

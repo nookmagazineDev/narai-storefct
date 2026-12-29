@@ -19,11 +19,21 @@ export const postPurchase = (action, body) => post('/api/purchase', action, body
 export const getWarehouse = (query) => request(`/api/warehouse_stock?${new URLSearchParams(query)}`);
 export const postWarehouse = (action, body) => post('/api/warehouse_stock', action, body);
 
+/* ---- สถานที่จัดส่ง — ออฟฟิศตั้งชื่อและที่อยู่เองที่ naraipizzeria (dbo.po_place, lib/placeSql.mjs) ---- */
+
+/** ของที่เข้าที่นั้นไปอยู่สต๊อกไหน — ชุดเดียวกับ PLACE_STOCK ใน naraipizzeria/lib/purchaseCalc.mjs */
+const STOCK_NAME = { wh: 'คลังกลาง', kt: 'ครัวกลาง', no: '' };
+/** เครื่องออฟฟิศรุ่นก่อนมีหน้าสถานที่จัดส่ง ไม่ส่งมาว่าเข้าสต๊อกไหน — ดูจากชื่อ */
+const stockOf = (x, name) => STOCK_NAME[x?.stock] ?? (['คลังกลาง', 'ครัวกลาง'].includes(name) ? name : '');
+export const FALLBACK_PLACES = [{ name: 'คลังกลาง', stock: 'wh', isDefault: true }, { name: 'ครัวกลาง', stock: 'kt' }];
+export const placeNote = (place, name) => { const to = stockOf(place, name); return to ? `ยอดเข้าสต๊อก${to}` : 'ไม่บวกสต๊อก'; };
+
 /** ใบรับใบนี้เข้าสต๊อกแล้วหรือยัง — กติกาเดียวกับ stockNote ใน naraipizzeria/lib/purchaseCalc.mjs */
 export function stockNote(g) {
   if (g.status === 'void') return 'ยกเลิกแล้ว ไม่นับในสต๊อก';
-  if (!['คลังกลาง', 'ครัวกลาง'].includes(g.dest)) return `เข้าที่ ${g.dest} ไม่บวกให้ เพราะสต๊อกสาขาใช้ยอดที่สาขานับเอง`;
-  return g.status === 'ok' ? `เข้าสต๊อก${g.dest}แล้ว` : `ยังไม่เข้าสต๊อก${g.dest} จนกว่าออฟฟิศจะยืนยันหรือแก้ไข`;
+  const to = stockOf(g, g.dest);
+  if (!to) return `${g.dest} ตั้งไว้ว่าไม่บวกสต๊อก`;
+  return g.status === 'ok' ? `เข้าสต๊อก${to}แล้ว` : `ยังไม่เข้าสต๊อก${to} จนกว่าออฟฟิศจะยืนยันหรือแก้ไข`;
 }
 
 /* ---- ตัวเลข — ต้องคิดตรงกับ naraipizzeria/lib/purchaseCalc.mjs (ยอดที่บันทึกจริงฝั่งนั้นคิดใหม่เสมอ) ---- */

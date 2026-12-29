@@ -34,7 +34,7 @@ export default function PoView({ id, onBack, onReceive, onReceipt, onChanged }) 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
             <div className="col-span-2"><div className="text-xs text-slate-500">ผู้ขาย</div><div className="text-slate-100 break-words">{po.vendor.name}</div><div className="text-xs text-slate-400">{[po.vendor.contact, po.vendor.phone].filter(Boolean).join(' ')}</div></div>
             <div><div className="text-xs text-slate-500">กำหนดส่ง</div>{formatThaiDate(po.due)}</div>
-            <div><div className="text-xs text-slate-500">ส่งที่</div>{po.shipTo}</div>
+            <div><div className="text-xs text-slate-500">ส่งที่</div>{po.shipTo}{po.shipAddress && <div className="text-xs text-slate-400 break-words">{po.shipAddress}</div>}</div>
           </div>
           <div className="divide-y divide-slate-800 border-t border-slate-800">
             {po.lines.map((l) => (
