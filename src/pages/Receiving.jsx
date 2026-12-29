@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PackageCheck, Plus, Search } from 'lucide-react';
 import LoginNeeded from '../components/receiving/LoginNeeded';
+import PoSteps from '../components/receiving/PoSteps';
 import PoView from '../components/receiving/PoView';
 import ReceiptView from '../components/receiving/ReceiptView';
 import ReceiveForm, { newDirect, newFromPo } from '../components/receiving/ReceiveForm';
@@ -9,7 +10,7 @@ import { useReadOnly } from '../components/auth/PageGate';
 import { useAuth } from '../contexts/AuthContext';
 import { BRANCH_MAP } from '../services/requisitionService';
 import { formatThaiDate, shiftYmd, todayYmd } from '../services/kitchenService';
-import { getPurchase, hasAsk, hasLeft, leftQty, money, qtyText } from '../services/purchaseService';
+import { getPurchase, hasLeft, leftQty, money, qtyText } from '../services/purchaseService';
 
 // ใบรับที่กรอกค้างไว้ — นับของไปครึ่งทางแล้วเผลอเปลี่ยนหน้า/รีเฟรช กลับมากรอกต่อได้
 const DRAFT_KEY = 'poReceiveDraft';
@@ -17,8 +18,8 @@ const readDraft = () => { try { return JSON.parse(sessionStorage.getItem(DRAFT_K
 const keepDraft = (g) => { try { if (g) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(g)); else sessionStorage.removeItem(DRAFT_KEY); } catch { /* เก็บไม่ได้ก็แค่กรอกต่อไม่ได้ */ } };
 
 /**
- * รับของจากผู้ขาย — ตามใบ PO ที่ออฟฟิศอนุมัติแล้ว หรือไม่มีใบ PO ก็ได้
- * ใบ PO ออก/แก้/อนุมัติที่เว็บออฟฟิศ (naraipizzeria) ที่นี่แก้ได้แค่ช่องยอดของสโตร์
+ * รับของจากผู้ขาย — ตามใบ PO ที่ออฟฟิศเปิดแล้ว หรือไม่มีใบ PO ก็ได้
+ * ใบ PO เปิด/แก้ที่เว็บออฟฟิศ (naraipizzeria) ที่นี่แก้ได้แค่ช่องยอดของสโตร์
  */
 export default function Receiving() {
   const auth = useAuth();
@@ -71,7 +72,7 @@ export default function Receiving() {
             <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-100"><span className="flex-1 min-w-[200px]">มีใบรับที่กรอกค้างไว้ {[draft.poNo || 'ไม่มีใบ PO', draft.vendorName || draft.source, `${draft.lines.length} รายการ`].filter(Boolean).join(' · ')}</span>
               <Btn kind="primary" onClick={() => setPage({ name: 'form' })}>กรอกต่อ</Btn><Btn onClick={() => { if (window.confirm('ทิ้งที่กรอกค้างไว้?')) setDraft(null); }}>ทิ้ง</Btn></div>
           )}
-          <Tabs value={tab} onChange={setTab} items={[['open', `รอรับตามใบ PO (${orders.length})`], ['receipts', 'ใบรับของ']]} />
+          <Tabs value={tab} onChange={setTab} items={[['open', `ใบ PO ที่รอรับ (${orders.length})`], ['receipts', 'ใบรับของ']]} />
           {tab === 'open' ? <OpenList orders={orders} onOpen={openPo} onReceive={(po) => start(newFromPo(po))} /> : <ReceiptList onOpen={openReceipt} />}
         </>
       )}
@@ -102,11 +103,12 @@ function OpenList({ orders, onOpen, onReceive }) {
           <div className="min-w-0 space-y-1"><div className="text-slate-100 break-words">{p.vendor.name}</div>
             <button type="button" onClick={() => onOpen(p.id)} className="text-sky-300 hover:underline">{p.no}</button> <Pill status={p.status} /> <span className="text-xs text-slate-500">ส่งที่ {p.shipTo}</span>
             <ul className="text-xs text-slate-400 space-y-0.5 pt-1">{p.lines.filter((l) => leftQty(l) > 0).map((l) => <li key={l.key} className="break-words">{l.name} <b className="text-slate-300 whitespace-nowrap">{qtyText(leftQty(l))} {l.unit}</b></li>)}</ul>
-            {hasAsk(p) && <p className="text-xs text-amber-300">{hasLeft(p) ? 'ขอเพิ่มยอด' : 'รับครบแล้ว ขอเพิ่มยอด'} รอออฟฟิศอนุมัติ</p>}</div>
+          </div>
           {hasLeft(p) && <Btn kind="primary" write onClick={() => onReceive(p)}>รับของ</Btn>}
+          <div className="sm:col-span-3 border-t border-slate-800 pt-3"><PoSteps po={p} /></div>
         </Card>
       ))}
-      {!list.length && <Card className="p-10 text-center text-sm text-slate-500">{orders.length ? 'ไม่พบใบ PO ตามคำค้นนี้ ถ้าของมาโดยไม่มีใบ ให้กด "รับของไม่มีใบ PO"' : 'ไม่มีใบ PO ที่รอรับของ'}</Card>}
+      {!list.length && <Card className="p-10 text-center text-sm text-slate-500">{orders.length ? 'ไม่พบใบ PO ตามคำค้นนี้ ถ้าของมาโดยไม่มีใบ ให้กด "รับของไม่มีใบ PO"' : 'ไม่มีใบ PO ที่รอจัดส่ง'}</Card>}
     </div>
   );
 }
