@@ -30,6 +30,7 @@ import {
   BookOpen,
   PackageCheck,
   Tags,
+  Warehouse,
 } from 'lucide-react';
 import { BRANCH_MAP, fetchPendingEditApprovals } from '../services/requisitionService';
 import { useBranchRegistry } from '../services/branchService';
@@ -49,9 +50,10 @@ const KITCHEN_LINKS = [
   { to: '/kitchen/menus', page: 'kitchen-menus', label: 'เมนูครัวกลาง', Icon: BookOpen, color: 'text-violet-400' },
 ];
 
-/* เมนูซื้อของจากผู้ขาย — ใช้ทั้งแถบข้างและเมนูมือถือ */
+/* เมนูรับของจากผู้ขายและสต๊อกคลัง — ใช้ทั้งแถบข้างและเมนูมือถือ */
 const PURCHASE_LINKS = [
   { to: '/receiving', page: 'receiving', label: 'รับของจากผู้ขาย', Icon: PackageCheck },
+  { to: '/warehouse-stock', page: 'warehouse-stock', label: 'สต๊อกคลังกลาง', Icon: Warehouse },
   { to: '/purchase-items', page: 'purchase-items', label: 'รหัสสินค้าและราคาซื้อ', Icon: Tags },
 ];
 
@@ -71,7 +73,7 @@ export default function DashboardLayout({ children, currentBranch, onBranchChang
   const auth = useAuth();
   const see = auth.canView;
   const kitchenLinks = KITCHEN_LINKS.filter((l) => see(l.page));
-  const storeKeys = ['requisition-calendar', 'stock-total', 'fulfillment', 'status-check', 'delivery-summary', 'receiving', 'purchase-items'];
+  const storeKeys = ['requisition-calendar', 'stock-total', 'fulfillment', 'status-check', 'delivery-summary', ...PURCHASE_LINKS.map((l) => l.page)];
   const purchaseLinks = PURCHASE_LINKS.filter((l) => see(l.page));
   const seeStore = storeKeys.some(see);
   const seeApprovals = see('status-check');

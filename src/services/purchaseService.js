@@ -11,10 +11,20 @@ async function request(url, init) {
   if (!res.ok || json?.status !== 'success') throw new Error(json?.message || `เกิดข้อผิดพลาด (HTTP ${res.status})`);
   return json.data;
 }
-export const getPurchase = (query) => request(`/api/purchase?${new URLSearchParams(query)}`);
-export const postPurchase = (action, body) => request('/api/purchase', {
+const post = (url, action, body) => request(url, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, action }),
 });
+export const getPurchase = (query) => request(`/api/purchase?${new URLSearchParams(query)}`);
+export const postPurchase = (action, body) => post('/api/purchase', action, body);
+export const getWarehouse = (query) => request(`/api/warehouse_stock?${new URLSearchParams(query)}`);
+export const postWarehouse = (action, body) => post('/api/warehouse_stock', action, body);
+
+/** ใบรับใบนี้เข้าสต๊อกแล้วหรือยัง — กติกาเดียวกับ stockNote ใน naraipizzeria/lib/purchaseCalc.mjs */
+export function stockNote(g) {
+  if (g.status === 'void') return 'ยกเลิกแล้ว ไม่นับในสต๊อก';
+  if (!['คลังกลาง', 'ครัวกลาง'].includes(g.dest)) return `เข้าที่ ${g.dest} ไม่บวกให้ เพราะสต๊อกสาขาใช้ยอดที่สาขานับเอง`;
+  return g.status === 'ok' ? `เข้าสต๊อก${g.dest}แล้ว` : `ยังไม่เข้าสต๊อก${g.dest} จนกว่าออฟฟิศจะยืนยันหรือแก้ไข`;
+}
 
 /* ---- ตัวเลข — ต้องคิดตรงกับ naraipizzeria/lib/purchaseCalc.mjs (ยอดที่บันทึกจริงฝั่งนั้นคิดใหม่เสมอ) ---- */
 

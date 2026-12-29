@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, Printer, Trash2 } from 'lucide-react';
 import KitchenModal from '../kitchen/KitchenModal';
 import { formatThaiDate } from '../../services/kitchenService';
-import { VAT_LABEL, calcTotal, getPurchase, lineAmount, money, postPurchase, priceText, qtyText } from '../../services/purchaseService';
+import { VAT_LABEL, calcTotal, getPurchase, lineAmount, money, postPurchase, priceText, qtyText, stockNote } from '../../services/purchaseService';
 import { Btn, Card, ErrorBox, Field, Loading, Pill, Timeline, inputCls } from './ui';
 
 /* ใบรับของ — ดู พิมพ์ และยกเลิก (ยกเลิกแล้วใบ PO กลับไปรอรับของ) */
@@ -25,10 +25,13 @@ export default function ReceiptView({ id, setting, onBack, onPo, onChanged }) {
         {g.status !== 'void' && <Btn kind="danger" write icon={Trash2} onClick={() => setAsking(true)}>ยกเลิกใบรับ</Btn>}
       </div>
       <ErrorBox>{error}</ErrorBox>
-      {g.status === 'check' && <p className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">รอออฟฟิศตรวจ เพราะ{g.kind === 'direct' ? 'รับโดยไม่มีใบ PO' : 'จำนวน ราคา หรือรายการไม่ตรงกับใบ PO'}</p>}
+      {g.status === 'check' && <p className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">รอออฟฟิศยืนยันหรือแก้ไข เพราะ{g.kind === 'direct' ? 'รับโดยไม่มีใบ PO' : 'จำนวน ราคา หรือรายการไม่ตรงกับใบ PO'}</p>}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
         <div className="overflow-x-auto rounded-lg bg-white max-w-[820px]"><Paper ref={paper} g={g} setting={setting} /></div>
-        <Card className="p-4 space-y-3"><h3 className="font-semibold text-slate-100 text-sm">ประวัติของใบนี้</h3><Timeline log={log} /></Card>
+        <div className="space-y-4">
+          <Card className={`p-4 text-sm ${g.status === 'ok' ? 'text-emerald-300' : 'text-slate-300'}`}>{stockNote(g)}</Card>
+          <Card className="p-4 space-y-3"><h3 className="font-semibold text-slate-100 text-sm">ประวัติของใบนี้</h3><Timeline log={log} /></Card>
+        </div>
       </div>
       {asking && <VoidModal g={g} onClose={() => setAsking(false)} onDone={() => { setAsking(false); toast.success(`ยกเลิก ${g.no} แล้ว`); load(); onChanged(); }} />}
     </div>

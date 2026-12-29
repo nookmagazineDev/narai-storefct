@@ -1366,15 +1366,17 @@ const purchaseRoute = (run) => async (req, res) => {
   try {
     return res.json({ status: 'success', data: await run(req) });
   } catch (err) {
-    if (err.status !== 400) console.error(`${req.method} /api/purchase Error:`, err.message);
+    if (err.status !== 400) console.error(`${req.method} ${req.path} Error:`, err.message);
     return res.status(err.status || 500).json({ status: 'error', message: err.message });
   }
 };
-app.get('/api/purchase', purchaseRoute((req) => readPurchase(req.query)));
-app.post('/api/purchase', purchaseRoute((req) => {
-  const { action, ...payload } = req.body || {};
-  return writePurchase(action, payload, actorName(req));
-}));
+for (const [route, area] of [['/api/purchase', 'purchase'], ['/api/warehouse_stock', 'warehouse']]) {
+  app.get(route, purchaseRoute((req) => readPurchase(area, req.query)));
+  app.post(route, purchaseRoute((req) => {
+    const { action, ...payload } = req.body || {};
+    return writePurchase(area, action, payload, actorName(req));
+  }));
+}
 
 // ---------------------------------------------------------------------------
 // เมนูครัวกลาง
